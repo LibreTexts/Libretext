@@ -98,9 +98,13 @@
                 $target = $("span.title.mt-title-edit");
             }
             
-            tags = tags.innerText;
-            tags = tags.replace(/\\/g, "");
-            tags = JSON.parse(tags);
+            try {
+                // keep \" and \\ escapes (valid JSON), strip any other stray backslashes
+                tags = JSON.parse(tags.innerText.replace(/\\(?!["\\])/g, ""));
+            } catch (e) {
+                console.warn("copyNavigation: could not parse page tags", e);
+                tags = [];
+            }
             
             //Options menu
             let copy = document.getElementsByClassName("mt-user-menu-copy-page");
