@@ -17,6 +17,9 @@ const randomstring = require('randomstring');
 const puppeteer = require('puppeteer');
 const LibreTexts = require('./reuse');
 
+// Leaves entities as written: CXOne ends a tag at a raw `>`, even inside a quoted attribute.
+const CHEERIO_OPTIONS = { xml: { xmlMode: false, decodeEntities: false } };
+
 const app = express();
 const server = http.Server(app);
 const io = socketio(server, {
@@ -717,7 +720,7 @@ async function convertContainers(input, content) {
     if (!content.includes('boxtitle') && !content.includes('note1'))
         return [false, 0];
 
-    const $ = cheerio.load(content);
+    const $ = cheerio.load(content, CHEERIO_OPTIONS, false);
 
     let result = '';
     let count = 0;
@@ -807,7 +810,7 @@ async function editorPreprocess(botID, url, browser) {
 }
 
 async function addPageIdentifierClass(subdomain, path, content) {
-    const $ = cheerio.load(content);
+    const $ = cheerio.load(content, CHEERIO_OPTIONS, false);
 
     let result = '';
     let current = await LibreTexts.getAPI(`https://${subdomain}.libretexts.org/${path}`, false, 'LibreBot');
